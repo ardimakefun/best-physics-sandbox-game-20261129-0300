@@ -43,7 +43,7 @@ export function stageShot(name, seed) {
   if (name === 'test') {
     settle(game, 90);
     game.phys.fireBall(1);
-    settle(game, 52); // ball mid-flight, trail behind it, tower still standing
+    settle(game, 30); // ball clearly mid-flight (checker probe: it only reaches the tower ~step 52), trail behind it, tower still standing
     game.score = 0;
     return baseView(game, { phase: 'siege', armAngle: 0.9, showTrajectory: true, shotsLeft: 2 });
   }
@@ -52,7 +52,7 @@ export function stageShot(name, seed) {
     game.phys.fireBall(1); settle(game, 150);
     // The tower-foot bomb goes off as the second ball lands: the collapse has a cause.
     if (game.phys.bombs[0]) game.phys.explode(game.phys.bombs[0], game.particles);
-    game.phys.fireBall(1); settle(game, 95); // second ball lands as the tower gives way
+    game.phys.fireBall(1); settle(game, 55); // earlier still: blocks airborne + dust, none yet flown off the right edge
     game.score = Math.round(game.phys.damageShare() * 1000);
     return baseView(game, { phase: 'siege', armAngle: 0.9, shotsLeft: 1 });
   }

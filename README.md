@@ -2,7 +2,7 @@
 
 [![make.fun rank](https://make.fun/badge/best-physics-sandbox-game-20261129-0300/ardimakefun/best-physics-sandbox-game-20261129-0300/rank.svg)](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300?utm_campaign=best-physics-sandbox-game-20261129-0300)
 [![make.fun reward](https://make.fun/badge/best-physics-sandbox-game-20261129-0300/ardimakefun/best-physics-sandbox-game-20261129-0300/reward.svg)](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300?utm_campaign=best-physics-sandbox-game-20261129-0300)
-[![make.fun bounty](https://make.fun/badge/best-physics-sandbox-game-20261129-0300/ardimakefun/best-physics-sandbox-game-20261129-0300.svg)](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300?utm_campaign=best-physics-sandbox-game-20261129-0300)
+[![make.fun](https://make.fun/badge/best-physics-sandbox-game-20261129-0300.svg)](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300?utm_campaign=best-physics-sandbox-game-20261129-0300)
 
 Bounty: [Make the best physics sandbox game](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300)
 
@@ -24,7 +24,7 @@ network requests; physics by vendored Matter.js (`game/vendor/matter.min.js`).
   build → fire → collapse → result.
 - **Challenges** — press **C** to cycle: TOPPLE 80% (3 shots), TALL & TOUGH
   (build 420 px tall, survive 1 shot), FREE PLAY.
-- **Pause** (P), simulation speed (SPEED button), erase (8), reset.
+- **Pause** (P), simulation speed (SPEED button or V: 1×/2×/3×), erase (8), reset.
 
 ## Layout
 

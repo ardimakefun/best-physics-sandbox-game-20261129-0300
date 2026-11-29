@@ -140,6 +140,7 @@ function runGame() {
       if (p.key === 'd') { demo(); return; }
       if (p.key === 'r') { repair(); return; }
       if (p.key === 'p') { state.paused = !state.paused; return; }
+      if (p.key === 'v') { state.speed = state.speed === 1 ? 2 : state.speed === 2 ? 3 : 1; return; }
       if (p.key === 'c') {
         state.challengeIdx = (state.challengeIdx + 1) % CHALLENGES.length;
         state.challenge = CHALLENGES[state.challengeIdx];

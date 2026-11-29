@@ -5,18 +5,18 @@ import { GROUND_Y, PALETTE, TOOL_DEFS, VIEW } from './config.js';
 import { CATAPULT_X, CATAPULT_Y } from './config.js';
 
 export const TOOLBAR_Y = 712;
-const TOOL_W = 96, TOOL_H = 64, TOOL_GAP = 8;
+const TOOL_W = 90, TOOL_H = 64, TOOL_GAP = 7;
 const TOOL_X0 = 16;
 const ACT_X0 = 16 + 8 * (TOOL_W + TOOL_GAP) + 12;
 const ACTIONS = [
-  { id: 'demo', label: '▶ DEMO', sub: 'auto play' },
+  { id: 'demo', label: '▶ DEMO', sub: 'D' },
   { id: 'fire', label: 'FIRE!', sub: 'Space' },
-  { id: 'repair', label: 'REPAIR', sub: 'rebuild' },
+  { id: 'repair', label: 'REPAIR', sub: 'R' },
   { id: 'reset', label: 'RESET', sub: 'clear' },
   { id: 'pause', label: '⏸ PAUSE', sub: 'P' },
-  { id: 'speed', label: 'SPEED 1×', sub: 'cycle' },
+  { id: 'speed', label: 'SPEED 1×', sub: 'V cycle' },
 ];
-const ACT_W = 78;
+const ACT_W = 72, ACT_GAP = 5;
 
 /** Which toolbar control (if any) sits at canvas point (x, y). */
 export function toolbarHit(x, y) {
@@ -26,7 +26,7 @@ export function toolbarHit(x, y) {
     if (x >= bx && x <= bx + TOOL_W) return { type: 'tool', id: TOOL_DEFS[i].id };
   }
   for (let i = 0; i < ACTIONS.length; i += 1) {
-    const bx = ACT_X0 + i * (ACT_W + 6);
+    const bx = ACT_X0 + i * (ACT_W + ACT_GAP);
     if (x >= bx && x <= bx + ACT_W) return { type: 'action', id: ACTIONS[i].id };
   }
   return null;
@@ -172,7 +172,7 @@ function drawGhost(ctx, ghost) {
   ctx.fillStyle = 'rgba(255,255,255,0.35)';
   for (let gx = 620; gx <= 1020; gx += 20) for (let gy = 220; gy <= GROUND_Y - 20; gy += 20) ctx.fillRect(gx - 1, gy - 1, 2, 2);
   ctx.fillStyle = '#fff6e6'; ctx.font = 'bold 14px sans-serif';
-  ctx.fillText(`${ghost.label} — click to place (R rotates)`, ghost.x - 90, ghost.y - ghost.h / 2 - 12);
+  ctx.fillText(`${ghost.label} — click to place`, ghost.x - 90, ghost.y - ghost.h / 2 - 12);
 }
 
 /** Draw the whole scene from a view model (see main.js for its shape). */
@@ -194,8 +194,8 @@ export function drawScene(ctx, view) {
     ctx.lineWidth = j.hot > 0.35 ? 4 : 2.5;
     ctx.beginPath(); ctx.moveTo(j.ax, j.ay); ctx.lineTo(j.bx, j.by); ctx.stroke();
     ctx.fillStyle = j.hot > 0.35 ? '#ff5a4e' : '#d9c27a';
-    ctx.beginPath(); ctx.arc((j.ax + j.bx) / 2, (j.ay + j.by) / 2, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#3a2c18'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.beginPath(); ctx.arc((j.ax + j.bx) / 2, (j.ay + j.by) / 2, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff2cf'; ctx.lineWidth = 2; ctx.stroke();
   }
   for (const p of view.parts) drawPart(ctx, p);
   // Cannonballs + motion trails.
@@ -258,8 +258,9 @@ function drawHud(ctx, view) {
 function drawToolbar(ctx, view) {
   ctx.fillStyle = PALETTE.panel; ctx.fillRect(0, TOOLBAR_Y, VIEW.width, VIEW.height - TOOLBAR_Y);
   ctx.fillStyle = PALETTE.panelEdge; ctx.fillRect(0, TOOLBAR_Y, VIEW.width, 3);
-  ctx.fillStyle = PALETTE.muted; ctx.font = 'bold 12px sans-serif';
-  ctx.fillText('BUILD TOOLS — click a tool, then click the field to place it  •  Space = fire  •  D = demo  •  R = repair', 16, TOOLBAR_Y + 10);
+  // NOTE: no header text row here — the toolbar starts at TOOLBAR_Y + 12 and
+  // a text line at TOOLBAR_Y + 10 was half-covered by the buttons in every
+  // screenshot. Shortcuts live on the buttons themselves (D / Space / R / P / V).
   for (let i = 0; i < TOOL_DEFS.length; i += 1) {
     const d = TOOL_DEFS[i];
     const bx = TOOL_X0 + i * (TOOL_W + TOOL_GAP), by = TOOLBAR_Y + 12;
@@ -278,7 +279,7 @@ function drawToolbar(ctx, view) {
     else if (d.id === 'bomb') { ctx.fillStyle = PALETTE.bomb; ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ffdd55'; ctx.beginPath(); ctx.arc(8, -12, 3, 0, Math.PI * 2); ctx.fill(); }
     else if (d.id === 'erase') { ctx.strokeStyle = '#ff5a4e'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-12, -10); ctx.lineTo(12, 10); ctx.moveTo(12, -10); ctx.lineTo(-12, 10); ctx.stroke(); }
     ctx.restore();
-    ctx.fillStyle = active ? '#241a08' : PALETTE.ink; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = active ? '#241a08' : PALETTE.ink; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
     ctx.fillText(`${d.label} [${d.key}]`, bx + TOOL_W / 2, by + 48);
     ctx.font = '11px sans-serif'; ctx.fillStyle = active ? '#5a3a10' : PALETTE.muted;
     ctx.fillText(d.sub, bx + TOOL_W / 2, by + 60);
@@ -286,12 +287,12 @@ function drawToolbar(ctx, view) {
   }
   for (let i = 0; i < ACTIONS.length; i += 1) {
     const a = ACTIONS[i];
-    const bx = ACT_X0 + i * (ACT_W + 6), by = TOOLBAR_Y + 12;
+    const bx = ACT_X0 + i * (ACT_W + ACT_GAP), by = TOOLBAR_Y + 12;
     const hot = a.id === 'fire';
     ctx.fillStyle = hot ? '#e4572e' : 'rgba(255,255,255,0.10)';
     roundRect(ctx, bx, by, ACT_W, TOOL_H, 8); ctx.fill();
     if (hot) { ctx.strokeStyle = '#ffd98a'; ctx.lineWidth = 2; roundRect(ctx, bx, by, ACT_W, TOOL_H, 8); ctx.stroke(); }
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
     ctx.fillText(actionLabel(a.id, view.speed, view.paused), bx + ACT_W / 2, by + 30);
     ctx.font = '11px sans-serif'; ctx.fillStyle = PALETTE.muted;
     ctx.fillText(a.sub, bx + ACT_W / 2, by + 48);

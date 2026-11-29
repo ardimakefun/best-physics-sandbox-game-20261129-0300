@@ -11,7 +11,9 @@ const BASE = GROUND_Y - 16; // platform top; dy is measured up from here
 export function buildDemoTower(phys) {
   const X = TOWER_X;
   const made = [];
-  const put = (kind, dx, dy, angle = 0, w = 0, h = 0) => made.push(phys.addPart(kind, X + dx, BASE - dy, angle, w, h));
+  // NOTE: unlike the other blueprints, this put() returns the part record
+  // (not Array.push's length) — the balloon tether below needs the refs.
+  const put = (kind, dx, dy, angle = 0, w = 0, h = 0) => { const p = phys.addPart(kind, X + dx, BASE - dy, angle, w, h); made.push(p); return p; };
   // Stone feet (84x28): centre 14 above the platform.
   put('stone', -110, 14); put('stone', 0, 14); put('stone', 110, 14);
   // Bay 1: wood posts (20x96) on the feet, glass window between them.
@@ -24,10 +26,17 @@ export function buildDemoTower(phys) {
   put('wood', -70, 308, 0, 20, 96); put('wood', 70, 308, 0, 20, 96);
   put('glass', 0, 270); put('wood', 0, 366, 0, 180, 20);
   // Crown: spring on beam 3, top beam on the spring.
-  put('spring', 0, 389); put('wood', 0, 411, 0, 120, 18);
+  put('spring', 0, 389); const crown = put('wood', 0, 411, 0, 120, 18);
   // A bomb waiting in the dirt at the tower's foot.
   put('bomb', 190, 7);
+  // A wheel parked by the catapult, and a balloon tethered to the crown:
+  // both tools now appear in the scene, not just as toolbar icons.
+  // The tether is the existing balloon constraint (joinParts); the lift
+  // itself is unchanged (capped, see physics.js step()).
+  put('wheel', -500, 11);
   phys.weldTower();
+  const balloon = put('balloon', 0, 460);
+  phys.joinParts(balloon, crown);
   return made;
 }
 

@@ -217,16 +217,19 @@ export function createPhysics(random) {
     }
   }
 
-  /** Share of tower parts displaced from home or destroyed (0..1). */
+  /** Share of tower parts displaced from home or destroyed (0..1).
+   *  Balloons and wheels do not count: a bobbing balloon or a wheel that
+   *  rolled away is not tower damage — same exclusion as towerHeight(). */
   function damageShare() {
-    if (parts.length === 0) return 0;
+    const structural = parts.filter((p) => p.kind !== 'balloon' && p.kind !== 'wheel');
+    if (structural.length === 0) return 0;
     let lost = 0;
-    for (const p of parts) {
+    for (const p of structural) {
       if (p.broken) { lost += 1; continue; }
       const d = Math.hypot(p.body.position.x - p.home.x, p.body.position.y - p.home.y);
       if (d > 70) lost += 1; else if (d > 34) lost += 0.5;
     }
-    return lost / parts.length;
+    return lost / structural.length;
   }
 
   /** Current tower height in px above the platform (structure only: balloons, bombs and wheels do not count). */
